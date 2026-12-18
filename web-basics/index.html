@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Weather</title>
+  </head>
+  <body>
+    <h1>Toronto: next 7 days</h1>
+    <button id="refresh">Refresh</button>
+    <ul id="list"></ul>
+
+    <script>
+      const list = document.getElementById("list");
+      const refresh = document.getElementById("refresh");
+      const URL =
+        "https://api.open-meteo.com/v1/forecast?latitude=43.65&longitude=-79.38" +
+        "&daily=temperature_2m_max,temperature_2m_min&timezone=auto";
+
+      async function loadWeather() {
+        list.textContent = "Loading...";
+        try {
+          const response = await fetch(URL);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+          const days = data.daily.time;
+          list.replaceChildren(
+            ...days.map((day, i) => {
+              const item = document.createElement("li");
+              item.textContent = `${day}: high ${data.daily.temperature_2m_max[i]}°C, low ${data.daily.temperature_2m_min[i]}°C`;
+              return item;
+            }),
+          );
+        } catch (error) {
+          list.textContent = `Could not load weather: ${error.message}`;
+        }
+      }
+
+      refresh.addEventListener("click", loadWeather);
+      loadWeather();
+    </script>
+  </body>
+</html>
